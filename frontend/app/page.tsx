@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { METRICS, Run } from "@/lib/api";
 import { fmtInt, fmtMetric, fmtMs } from "@/lib/format";
-import { Badge, ErrorBox, JobProgress, PageHead, Stat, useApi } from "@/components/ui";
+import { Badge, ErrorBox, JobProgress, PageHead, Stat, useApi, PageSkeleton } from "@/components/ui";
 import { SweepLineChart } from "@/components/charts";
 
 type Dash = {
@@ -16,7 +16,7 @@ type Dash = {
 export default function Dashboard() {
   const { data, error, reload } = useApi<Dash>("/dashboard");
   if (error) return <ErrorBox error={error} />;
-  if (!data) return <div className="muted">Loading…</div>;
+  if (!data) return <PageSkeleton stats layout="dashboard" />;
   const r = data.latestRun;
   const trend = [...data.recentRuns].reverse().map((x) => ({ name: `#${x.id}`, rsr: x.rsr, prmi: x.prmi, reconF1: x.reconF1 }));
 

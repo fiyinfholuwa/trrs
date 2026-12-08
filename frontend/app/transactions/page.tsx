@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, Dataset, Run } from "@/lib/api";
 import { fmtNaira, fmtTime } from "@/lib/format";
-import { Badge, ErrorBox, PageHead, Pager, useApi, useQueryParam } from "@/components/ui";
+import { Badge, ErrorBox, PageHead, Pager, useApi, useQueryParam, SkeletonRows } from "@/components/ui";
 
 const SCENARIOS = ["Clean", "PendingThenSuccess", "DebitedFailed", "MissingSettledLate", "MissingActuallyFailed", "Mismatch", "NeverConfirmed"];
 
@@ -68,6 +68,7 @@ export default function Transactions() {
           <thead><tr><th>#</th><th>Reference</th><th>Channel</th><th className="num">Amount</th><th>Created</th><th>Initial status</th><th>Scenario</th>
             {runId && <><th>Final status</th><th>Rule</th><th className="num">Re-queries</th><th>Result</th></>}</tr></thead>
           <tbody>
+            {!data && !err && (!datasets || datasets.some((d) => d.status === "ready")) && <SkeletonRows rows={10} cols={runId ? 11 : 7} />}
             {data?.rows.length === 0 && <tr><td colSpan={11} className="empty">No transactions match.</td></tr>}
             {data?.rows.map((t: any) => (
               <tr key={t.id}>

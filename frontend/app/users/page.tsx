@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
-import { Badge, ErrorBox, Modal, PageHead, useApi } from "@/components/ui";
+import { Badge, ErrorBox, Modal, PageHead, useApi, SkeletonRows } from "@/components/ui";
 
 export default function Users() {
   const { data: users, reload, error } = useApi<any[]>("/users");
@@ -54,7 +54,7 @@ export default function Users() {
       <div className="card tight white">
         <table>
           <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead>
-          <tbody>{users?.map((x) => (
+          <tbody>{!users && !error && <SkeletonRows rows={4} cols={6} />}{users?.map((x) => (
             <tr key={x.id}><td>{x.username}</td><td>{x.fullName}</td>
               <td><select value={x.role} onChange={(e) => update(x.id, { role: e.target.value })} style={{ width: 110 }}><option>admin</option><option>analyst</option><option>viewer</option></select></td>
               <td><Badge value={x.isActive ? "active" : "disabled"} kind={x.isActive ? "good" : ""} /></td><td className="small">{fmtDate(x.createdAt)}</td>

@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { clearSession, getToken, getUser, User } from "@/lib/api";
 import { Guide, guideFor } from "@/lib/help";
+import { PageSkeleton, Skeleton } from "./ui";
 import {
   IconClose, IconCompare, IconDashboard, IconDatabase, IconInbox, IconList, IconLogout, IconPlay, IconRules, IconSidebar, IconSliders, IconUsers,
 } from "./icons";
@@ -69,7 +70,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (path === "/login") return <>{children}</>;
-  if (!ready || !user) return null;
+  if (!ready || !user) return (
+    <div className="shell-sk" aria-busy="true">
+      <nav className="nav"><Skeleton w={140} h={28} r={9} style={{ margin: "2px 8px 22px" }} />
+        {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} w={i % 3 === 0 ? 70 : 150} h={i % 3 === 0 ? 9 : 14} />)}</nav>
+      <div className="content"><header className="topbar"><Skeleton w={180} h={14} /></header><main className="main"><PageSkeleton stats /></main></div>
+    </div>
+  );
 
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (

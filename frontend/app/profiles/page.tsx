@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, canRun, Profile } from "@/lib/api";
 import { fmtInt } from "@/lib/format";
-import { Badge, ErrorBox, Modal, PageHead, useApi } from "@/components/ui";
+import { Badge, ErrorBox, Modal, PageHead, useApi, SkeletonRows } from "@/components/ui";
 import { DatasetForm, EngineForm, RuntimeForm } from "@/components/forms";
 import { useUser } from "@/components/Shell";
 
@@ -57,7 +57,7 @@ export default function Profiles() {
       <div className="card tight white">
         <div className="table-wrap"><table>
           <thead><tr><th>Name</th><th>Description</th><th className="num">Default volume</th><th className="num">Anomalies</th><th className="num">Timeouts</th><th className="num">Ref. noise</th><th>Delays</th><th></th></tr></thead>
-          <tbody>{profiles?.map((p) => (
+          <tbody>{!profiles && <SkeletonRows rows={8} cols={8} />}{profiles?.map((p) => (
             <tr key={p.name}>
               <td><b>{p.name}</b> {p.isBuiltin ? <Badge value="built-in" kind="info" /> : <Badge value="custom" />}</td>
               <td className="small">{p.description}</td>

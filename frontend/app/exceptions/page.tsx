@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, canRun, Run } from "@/lib/api";
 import { fmtDate, fmtInt, fmtNaira } from "@/lib/format";
-import { Badge, ErrorBox, Modal, PageHead, Pager, useApi, useQueryParam } from "@/components/ui";
+import { Badge, ErrorBox, Modal, PageHead, Pager, useApi, useQueryParam, SkeletonRows } from "@/components/ui";
 import { useUser } from "@/components/Shell";
 
 export default function Exceptions() {
@@ -70,6 +70,7 @@ export default function Exceptions() {
         <div className="table-wrap"><table>
           <thead><tr><th>#</th><th>Type</th><th>Priority</th><th>Rule</th><th>Reference</th><th className="num">Amount</th><th>Evidence</th><th>Raised</th><th>Status</th><th></th></tr></thead>
           <tbody>
+            {!data && !err && (!runs || stored.length > 0) && <SkeletonRows rows={8} cols={10} />}
             {data?.rows.length === 0 && <tr><td colSpan={10} className="empty">No cases match.</td></tr>}
             {data?.rows.map((e: any) => (
               <tr key={e.id}>

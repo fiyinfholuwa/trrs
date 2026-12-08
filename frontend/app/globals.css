@@ -270,3 +270,14 @@ button.link:hover { background: none; color: var(--ink); }
 .modal-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border); background: var(--surface-1); border-radius: 0 0 var(--radius) var(--radius); flex-wrap: wrap; }
 .modal-foot .note { margin-right: auto; color: var(--ink-3); font-size: 12px; }
 details > summary { cursor: pointer; color: var(--ink); font-weight: 600; margin-bottom: 8px; }
+
+/* ================= skeleton loading ================= */
+.sk { display: block; background: linear-gradient(90deg, #eceff3 0%, #f6f7f9 40%, #eceff3 80%); background-size: 300% 100%; animation: sk-shimmer 1.4s ease-in-out infinite; }
+td .sk, th .sk { margin: 3px 0; }
+.stat .sk { background-color: rgba(255, 255, 255, 0.5); background-image: linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.85) 40%, rgba(255,255,255,0.45) 80%); background-size: 300% 100%; }
+tbody tr.sk-row:hover td { background: transparent; }
+@keyframes sk-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+.shell-sk { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: 100vh; }
+.shell-sk .nav .sk { margin: 10px 8px; }
+@media (max-width: 820px) { .shell-sk { grid-template-columns: 1fr; } .shell-sk .nav { display: none; } }

@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { use } from "react";
 import { fmtDate, fmtNaira } from "@/lib/format";
-import { Badge, ErrorBox, PageHead, useApi, useQueryParam } from "@/components/ui";
+import { Badge, ErrorBox, PageHead, useApi, useQueryParam, PageSkeleton } from "@/components/ui";
 
 export default function TxDetail({ params }: { params: Promise<{ datasetId: string; txId: string }> }) {
   const { datasetId, txId } = use(params);
   const [runId, ready] = useQueryParam("runId");
   const { data, error } = useApi<any>(ready ? `/datasets/${datasetId}/transactions/${txId}${runId ? `?runId=${runId}` : ""}` : null, [ready]);
   if (error) return <ErrorBox error={error} />;
-  if (!data) return <div className="muted">Loading…</div>;
+  if (!data) return <PageSkeleton stats layout="detail" />;
   const t = data.transaction, o = data.outcome;
   return (
     <>

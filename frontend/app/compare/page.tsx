@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, METRICS, Run } from "@/lib/api";
 import { fmtInt, fmtMetric } from "@/lib/format";
-import { ErrorBox, PageHead, useApi, useQueryParam } from "@/components/ui";
+import { ErrorBox, PageHead, useApi, useQueryParam, Skeleton, SkeletonCard, SkeletonTable } from "@/components/ui";
 import { MetricBars } from "@/components/charts";
 
 export default function Compare() {
@@ -13,10 +13,13 @@ export default function Compare() {
   const [err, setErr] = useState<string | null>(null);
   const { data: recent } = useApi<Run[]>("/runs?limit=30");
 
+  const [loading, setLoading] = useState(false);
   async function load(list: string) {
     if (!list) return;
+    setLoading(true);
     try { setData(await api(`/runs/compare?ids=${encodeURIComponent(list)}`)); setErr(null); window.history.replaceState(null, "", `/compare?ids=${list}`); }
     catch (e: any) { setErr(e.message); }
+    finally { setLoading(false); }
   }
   useEffect(() => { if (ready && ids) { setText(ids); load(ids); } }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -33,11 +36,13 @@ export default function Compare() {
           <label className="field" style={{ flex: 1 }}><span>Run ids</span><input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. 3, 7, 12" /></label>
           <button className="primary" onClick={() => load(text.replace(/\s+/g, ""))}>Compare</button>
         </div>
+        {!recent && <Skeleton w={320} h={22} />}
         {recent && <div className="small muted">Recent: {recent.filter((r) => r.status === "done").slice(0, 12).map((r) => (
           <button key={r.id} className="small" style={{ margin: "2px 4px 2px 0" }} onClick={() => setText((t) => (t ? `${t},${r.id}` : String(r.id)))}>#{r.id}</button>))}</div>}
       </div>
       <ErrorBox error={err} />
-      {runs.length > 0 && (
+      {loading && <><SkeletonTable rows={4} cols={8} /><SkeletonCard height={240} /></>}
+      {!loading && runs.length > 0 && (
         <>
           <div className="card tight">
             <div className="table-wrap"><table>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, apiDownload, apiUpload, canRun, Dataset, DatasetConditions, GatewayProfile, Profile, RuntimeConditions } from "@/lib/api";
 import { fmtDate, fmtInt, fmtMs } from "@/lib/format";
-import { Badge, ErrorBox, HelpTip, JobProgress, Modal, NumField, PageHead, Stat, useApi } from "@/components/ui";
+import { Badge, ErrorBox, HelpTip, JobProgress, Modal, NumField, PageHead, Stat, useApi, SkeletonRows, SkeletonStats } from "@/components/ui";
 import { DatasetForm, GatewayTable, RuntimeForm } from "@/components/forms";
 import { useUser } from "@/components/Shell";
 import { IconDatabase, IconDownload, IconFile, IconUpload } from "@/components/icons";
@@ -82,12 +82,12 @@ export default function Datasets() {
       {!tab && <ErrorBox error={error || err} />}
       {msg && <div className="alert ok">{msg}</div>}
 
-      <div className="grid g4" style={{ marginBottom: 18 }}>
+      {!list && !error ? <SkeletonStats /> : <div className="grid g4" style={{ marginBottom: 18 }}>
         <Stat label="Datasets" value={fmtInt(list?.length)} hint={`${fmtInt(ready.length)} ready to run`} />
         <Stat label="Records stored" value={fmtInt(records)} hint="Transactions + partner records" />
         <Stat label="Runs on datasets" value={fmtInt(list?.reduce((a, d) => a + d.runCount, 0))} hint="Across all datasets" />
         <Stat label="Test profiles" value={fmtInt(profiles?.length)} hint="Built-in and custom" />
-      </div>
+      </div>}
 
       {jobs.length > 0 && (
         <div className="card white">
@@ -111,11 +111,12 @@ export default function Datasets() {
       )}
 
       <div className="card tight white">
-        <div className="card-head"><h2>All datasets</h2><span className="muted small">{fmtInt(list?.length)} total</span></div>
+        <div className="card-head"><h2>All datasets</h2>{list && <span className="muted small">{fmtInt(list.length)} total</span>}</div>
         <div className="table-wrap">
           <table>
             <thead><tr><th>#</th><th>Name</th><th>Business days</th><th>Profile</th><th className="num">Transactions</th><th className="num">Partner records</th><th>Status</th><th className="num">Write time</th><th className="num">Runs</th><th>Created</th><th></th></tr></thead>
             <tbody>
+              {!list && !error && <SkeletonRows cols={11} />}
               {list?.length === 0 && <tr><td colSpan={11} className="empty">No datasets yet. Use <b>New dataset</b> or <b>Upload CSV</b> at the top of the page.</td></tr>}
               {list?.map((d) => (
                 <tr key={d.id}>

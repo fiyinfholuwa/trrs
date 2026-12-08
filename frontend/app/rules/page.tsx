@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, EngineSettings, isAdmin } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
-import { Badge, ErrorBox, Modal, PageHead, useApi } from "@/components/ui";
+import { Badge, ErrorBox, Modal, PageHead, useApi, SkeletonRows } from "@/components/ui";
 import { EngineForm } from "@/components/forms";
 import { useUser } from "@/components/Shell";
 
@@ -69,7 +69,7 @@ export default function Rules() {
       <div className="card tight white">
         <div className="table-wrap"><table>
           <thead><tr><th>Priority</th><th>Code</th><th>Name</th><th>Conditions (all must hold)</th><th>Action</th><th>Active</th><th>Updated</th><th></th></tr></thead>
-          <tbody>{rules?.map((r) => (
+          <tbody>{!rules && <SkeletonRows rows={4} cols={8} />}{rules?.map((r) => (
             <tr key={r.code}>
               <td className="num">{r.priority}</td><td><b>{r.code}</b></td><td>{r.name}</td>
               <td className="small">{r.conditions.map((c, i) => <div key={i}><span className="mono">{c.fact}</span> {c.op} {fmtVal(c.value)}</div>)}</td>

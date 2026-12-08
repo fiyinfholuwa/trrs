@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, canRun, Dataset, EngineSettings, Run, RuntimeConditions } from "@/lib/api";
 import { fmtDate, fmtInt, fmtMetric, fmtMs, parseValues } from "@/lib/format";
-import { Badge, ErrorBox, HelpTip, JobProgress, Modal, NumField, PageHead, useApi, useQueryParam } from "@/components/ui";
+import { Badge, ErrorBox, HelpTip, JobProgress, Modal, NumField, PageHead, useApi, useQueryParam, SkeletonRows } from "@/components/ui";
 import { EngineForm, RuntimeForm } from "@/components/forms";
 import { useUser } from "@/components/Shell";
 import { IconCompare, IconPlay } from "@/components/icons";
@@ -200,6 +200,7 @@ export default function Experiments() {
         <div className="table-wrap"><table>
           <thead><tr><th></th><th>#</th><th>Label</th><th>Dataset</th><th>Status</th><th className="num">RSR</th><th className="num">Recon F1</th><th className="num">Exc. precision</th><th className="num">PRMI</th><th className="num">MTRT</th><th className="num">Wrong rev.</th><th className="num">Sim time</th><th>Finished</th></tr></thead>
           <tbody>
+            {!runs && <SkeletonRows cols={13} />}
             {runs?.length === 0 && <tr><td colSpan={13} className="empty">No runs yet. Press <b>New run</b> to replay a dataset.</td></tr>}
             {runs?.map((r) => (
               <tr key={r.id}>
@@ -224,6 +225,7 @@ export default function Experiments() {
         <div className="table-wrap"><table>
           <thead><tr><th>#</th><th>Name</th><th>Parameter(s)</th><th className="num">Runs</th><th>Status</th><th>Created</th></tr></thead>
           <tbody>
+            {!sweeps && <SkeletonRows rows={3} cols={6} />}
             {sweeps?.length === 0 && <tr><td colSpan={6} className="empty">No sweeps yet.</td></tr>}
             {sweeps?.map((s) => (
               <tr key={s.id}><td>{s.id}</td><td><Link href={`/sweeps/${s.id}`}>{s.name}</Link></td>

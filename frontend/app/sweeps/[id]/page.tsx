@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { METRICS } from "@/lib/api";
 import { fmtInt, fmtMetric } from "@/lib/format";
-import { Badge, ErrorBox, JobProgress, PageHead, useApi } from "@/components/ui";
+import { Badge, ErrorBox, JobProgress, PageHead, useApi, PageSkeleton } from "@/components/ui";
 import { MetricBars, SweepLineChart } from "@/components/charts";
 
 export default function SweepDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +19,7 @@ export default function SweepDetail({ params }: { params: Promise<{ id: string }
   }, [data?.sweep.status, reload]);
 
   if (error) return <ErrorBox error={error} />;
-  if (!data) return <div className="muted">Loading…</div>;
+  if (!data) return <PageSkeleton stats layout="detail" />;
   const s = data.sweep, pts: any[] = data.points;
   const byDataset = s.parameter === "dataset";
   const p2 = s.parameter2 as string | null;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use } from "react";
 import { METRICS, Run } from "@/lib/api";
 import { fmtDate, fmtInt, fmtMetric, fmtMs, fmtNum, fmtPct } from "@/lib/format";
-import { Badge, ErrorBox, PageHead, Stat, useApi } from "@/components/ui";
+import { Badge, ErrorBox, PageHead, Stat, useApi, PageSkeleton } from "@/components/ui";
 
 const ELIGIBLE = ["PendingThenSuccess", "DebitedFailed", "MissingSettledLate", "MissingActuallyFailed"];
 
@@ -11,7 +11,7 @@ export default function RunDetail({ params }: { params: Promise<{ id: string }> 
   const { id } = use(params);
   const { data: r, error } = useApi<Run>(`/runs/${id}`);
   if (error) return <ErrorBox error={error} />;
-  if (!r) return <div className="muted">Loading…</div>;
+  if (!r) return <PageSkeleton stats layout="detail" />;
   const m = r.metrics;
   return (
     <>

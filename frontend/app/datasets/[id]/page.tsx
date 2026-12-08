@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use } from "react";
 import { Run } from "@/lib/api";
 import { fmtInt, fmtMetric, fmtMs, fmtNaira } from "@/lib/format";
-import { Badge, ErrorBox, PageHead, Stat, useApi } from "@/components/ui";
+import { Badge, ErrorBox, PageHead, Stat, useApi, PageSkeleton, SkeletonRows, Skeleton } from "@/components/ui";
 import { CountBars } from "@/components/charts";
 
 export default function DatasetDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -12,7 +12,7 @@ export default function DatasetDetail({ params }: { params: Promise<{ id: string
   const { data: stats } = useApi<any>(`/datasets/${id}/stats`);
   const { data: runs } = useApi<Run[]>(`/runs?datasetId=${id}`);
   if (error) return <ErrorBox error={error} />;
-  if (!d) return <div className="muted">Loading…</div>;
+  if (!d) return <PageSkeleton stats layout="detail" />;
   const c = d.conditionsJson, rt = d.runtimeJson;
   const late = stats?.partner?.find((p: any) => p.lateDelivery);
   const t1 = stats?.partner?.find((p: any) => !p.lateDelivery);
@@ -31,6 +31,7 @@ export default function DatasetDetail({ params }: { params: Promise<{ id: string
       <div className="grid g2">
         <div className="card">
           <h2>Ground-truth scenarios</h2>
+          {!stats && <Skeleton h={220} r={10} />}
           {stats && <CountBars rows={[...stats.byScenario, ...(t1 ? [{ name: "Orphan", count: Number(t1.orphans) }] : [])].map((r: any) => ({ name: r.name, count: Number(r.count) }))} />}
           {stats && (
             <table style={{ marginTop: 10 }}><thead><tr><th>Channel</th><th className="num">Count</th><th className="num">Value</th></tr></thead>
@@ -65,6 +66,7 @@ export default function DatasetDetail({ params }: { params: Promise<{ id: string
         <div className="table-wrap"><table>
           <thead><tr><th>#</th><th>Label</th><th>Status</th><th className="num">RSR</th><th className="num">Recon F1</th><th className="num">PRMI</th><th className="num">MTRT</th><th className="num">Wrong rev.</th></tr></thead>
           <tbody>
+            {!runs && <SkeletonRows rows={3} cols={8} />}
             {runs?.length === 0 && <tr><td colSpan={8} className="empty">No runs yet.</td></tr>}
             {runs?.map((r) => <tr key={r.id}><td>{r.id}</td><td><Link href={`/runs/${r.id}`}>{r.label}</Link></td><td><Badge value={r.status} /></td>
               <td className="num">{fmtMetric("rsr", r.rsr)}</td><td className="num">{fmtMetric("reconF1", r.reconF1)}</td><td className="num">{fmtMetric("prmi", r.prmi)}</td>
