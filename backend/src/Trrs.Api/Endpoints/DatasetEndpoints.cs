@@ -145,9 +145,10 @@ public static class DatasetEndpoints
             await using (var ts = txFile.OpenReadStream())
             await using (var ps = prFile.OpenReadStream())
                 data = DatasetCsv.Read(ts, ps);
-            var c = profile.Dataset; c.Volume = data.Transactions.Count; c.Seed = 0; c.Gateways = gateways;
+            var c = profile.Dataset; c.Seed = 0; c.Gateways = gateways;
             c.BusinessDay = data.Day.ToString("yyyy-MM-dd"); c.Days = DatasetCsv.DaySpan(data);
             ValidateConditions(c);
+            c.Volume = data.Transactions.Count; // uploads may hold any number of rows (the CSV reader caps it at 2,000,000)
             data.Gateways = DataGenerator.GatewayArray(gateways);
 
             string name = form["name"].FirstOrDefault() is { Length: > 0 } n ? n.Trim() : $"Upload {Path.GetFileNameWithoutExtension(txFile.FileName)}";
