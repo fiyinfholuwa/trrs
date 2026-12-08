@@ -116,11 +116,11 @@ public static class DatasetEndpoints
             var json = await db.ScalarAsync<string>("SELECT profile_json FROM test_profiles WHERE name=@n", new { n = profile })
                        ?? throw new ArgumentException($"Unknown profile '{profile}'");
             var c = Json.Read<TestProfile>(json).Dataset;
-            c.Volume = Math.Clamp(volume ?? 200, 10, MaxSampleVolume);
             c.Seed = seed ?? 1;
             if (!string.IsNullOrWhiteSpace(day)) c.BusinessDay = day;
             if (days is not null) c.Days = days.Value;
             ValidateConditions(c);
+            c.Volume = Math.Clamp(volume ?? 200, 10, MaxSampleVolume); // samples may be smaller than a real dataset
             var d = DataGenerator.Generate(c);
             var bytes = file == "transactions" ? DatasetCsv.WriteTransactions(d) : DatasetCsv.WritePartner(d);
             return Results.File(bytes, "text/csv", $"trrs-sample-{profile}-{c.Volume}-{file}.csv");
