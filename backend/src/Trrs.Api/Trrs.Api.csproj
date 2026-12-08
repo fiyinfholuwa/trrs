@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Trrs.Api</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Trrs.Core/Trrs.Core.csproj" />
+    <EmbeddedResource Include="../../db/schema.sql" LogicalName="schema.sql" />
+  </ItemGroup>
+  <!-- MySQL driver. Normal builds restore it from NuGet.
+       Offline builds can point LocalMySqlConnector at a prebuilt MySqlConnector.dll instead. -->
+  <ItemGroup Condition="'$(LocalMySqlConnector)' == ''">
+    <PackageReference Include="MySqlConnector" Version="2.3.7" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LocalMySqlConnector)' != ''">
+    <Reference Include="MySqlConnector"><HintPath>$(LocalMySqlConnector)</HintPath></Reference>
+  </ItemGroup>
+</Project>

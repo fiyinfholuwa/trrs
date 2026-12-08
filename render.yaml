@@ -1,0 +1,16 @@
+# Render Blueprint for the TRRS API (Docker). The MySQL database is external.
+# In Render: New > Blueprint > pick this repository.
+#
+# All settings (database, admin password, CORS, token secret) are in
+#   backend/src/Trrs.Api/appsettings.Production.json
+# Edit that file and push. Any of them can also be overridden here or in the Render dashboard as an
+# environment variable, e.g. ConnectionStrings__Trrs or Trrs__SeedAdmin__Password.
+services:
+  - type: web
+    name: trrs-api
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    plan: free               # free sleeps after ~15 min without requests (jobs keep it awake); starter is always on
+    healthCheckPath: /api/health
+    autoDeploy: true

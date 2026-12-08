@@ -1,0 +1,92 @@
+# Sample requests (Visual Studio / VS Code REST Client / JetBrains HTTP client).
+@api = http://localhost:5080
+@token = paste-the-token-from-login-here
+
+### Sign in
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "Admin@12345" }
+
+### Built-in test profiles
+GET {{api}}/api/profiles
+Authorization: Bearer {{token}}
+
+### Generate 1,000,000 records from the baseline profile
+POST {{api}}/api/datasets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "profile": "baseline", "volume": 1000000, "seed": 7 }
+
+### Generate with custom conditions (overrides the profile)
+POST {{api}}/api/datasets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "profile": "baseline", "name": "Heavy noise, slow partner",
+  "conditions": {
+    "volume": 500000, "seed": 3, "referenceNoiseRate": 0.10, "transientFailShare": 0.3,
+    "scenarioMix": { "Clean": 0.80, "PendingThenSuccess": 0.06, "DebitedFailed": 0.06, "MissingSettledLate": 0.02,
+                     "MissingActuallyFailed": 0.02, "Mismatch": 0.02, "NeverConfirmed": 0.01, "Orphan": 0.01 },
+    "delayProfile": [ { "share": 0.5, "minMinutes": 5, "maxMinutes": 60 }, { "share": 0.5, "minMinutes": 60, "maxMinutes": 720 } ],
+    "delayProfileName": "custom"
+  },
+  "runtime": { "timeoutRate": 0.25, "duplicateTickRate": 0.05, "lostAckRate": 0.05, "seed": 1, "tickMinutes": 5, "horizonHours": 72 }
+}
+
+### Poll a background job
+GET {{api}}/api/jobs/JOB_ID
+Authorization: Bearer {{token}}
+
+### One run with chosen parameters, storing outcomes for browsing
+POST {{api}}/api/runs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "datasetId": 1, "label": "5 re-queries, 30 min guard",
+  "engine": { "maxRequeries": 5, "firstRequeryAfterMinutes": 5, "requeryIntervalMinutes": 10, "requeryBackoff": 2,
+              "escalateAfterMinutes": 1440, "failedConfirmations": 2, "failedConfirmWindowMinutes": 30, "normaliseReferences": true },
+  "runtime": { "timeoutRate": 0.2, "duplicateTickRate": 0.05, "lostAckRate": 0.05, "seed": 1, "tickMinutes": 5, "horizonHours": 72 },
+  "persistOutcome": true
+}
+
+### Two-parameter sweep (grid), 3 repeats per point
+POST {{api}}/api/sweeps
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "datasetId": 1, "parameter": "engine.MaxRequeries", "values": [1, 3, 5, 8],
+  "parameter2": "runtime.TimeoutRate", "values2": [0.05, 0.2, 0.4], "repeats": 3 }
+
+### Compare datasets (profiles) under the same settings
+POST {{api}}/api/sweeps
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "parameter": "dataset", "values": [1, 2, 3], "repeats": 1 }
+
+### Sweep results: mean and sd per point
+GET {{api}}/api/sweeps/1
+Authorization: Bearer {{token}}
+
+### Compare any runs
+GET {{api}}/api/runs/compare?ids=1,2,3
+Authorization: Bearer {{token}}
+
+### Exception queue of a stored run
+GET {{api}}/api/runs/1/exceptions?status=Open&type=Mismatch&page=1&pageSize=50
+Authorization: Bearer {{token}}
+
+### Resolve a case
+POST {{api}}/api/exceptions/1/resolve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "resolution": "PartnerCorrected", "note": "Partner sent corrected settlement" }
+
+### Transactions with a run's outcome
+GET {{api}}/api/datasets/1/transactions?runId=1&outcome=reversed&page=1&pageSize=50
+Authorization: Bearer {{token}}
