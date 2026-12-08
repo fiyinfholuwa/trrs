@@ -1,0 +1,8 @@
+**/node_modules
+**/.next
+**/bin
+**/obj
+**/*.tsbuildinfo
+**/.env*.local
+test-results
+tools

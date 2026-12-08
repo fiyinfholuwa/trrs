@@ -48,6 +48,12 @@ var app = builder.Build();
 app.UseExceptionHandler(e => e.Run(async ctx =>
 {
     var ex = ctx.Features.Get<IExceptionHandlerFeature>()?.Error;
+    if (ex is MySqlConnector.MySqlException { ErrorCode: MySqlConnector.MySqlErrorCode.UnableToConnectToHost } || (ex is MySqlConnector.MySqlException && !DbStatus.Ready))
+    {
+        ctx.Response.StatusCode = 503;
+        await ctx.Response.WriteAsJsonAsync(new { error = "The database is unavailable: " + SchemaInitializer.Describe(ex) });
+        return;
+    }
     bool bad = ex is ArgumentException or FormatException or System.Text.Json.JsonException or InvalidOperationException { Source: "System.Text.Json" };
     ctx.Response.StatusCode = bad ? 400 : 500;
     await ctx.Response.WriteAsJsonAsync(new { error = bad ? ex!.Message : "Internal server error", detail = !bad && app.Environment.IsDevelopment() ? ex?.ToString() : null });
@@ -56,9 +62,21 @@ app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
-await SchemaInitializer.RunAsync(app.Services.GetRequiredService<Db>(), app.Logger, app.Configuration);
+SchemaInitializer.StartWithRetry(app.Services.GetRequiredService<Db>(), app.Logger, app.Configuration, app.Lifetime.ApplicationStopping);
 
-app.MapGet("/api/health", async (Db db) => Results.Ok(new { status = "ok", database = await db.ScalarAsync<string>("SELECT VERSION()") })).AllowAnonymous();
+// Always answers, so the host's health check passes while the database is unreachable; the body says what is wrong.
+app.MapGet("/api/health", async (Db db) =>
+{
+    try
+    {
+        var version = await db.ScalarAsync<string>("SELECT VERSION()");
+        return Results.Ok(new { status = DbStatus.Ready ? "ok" : "starting", database = version, error = DbStatus.LastError });
+    }
+    catch (Exception ex)
+    {
+        return Results.Ok(new { status = "database_unavailable", database = (string?)null, error = SchemaInitializer.Describe(ex) });
+    }
+}).AllowAnonymous();
 app.MapAuthEndpoints();
 app.MapMetaEndpoints();
 app.MapDatasetEndpoints();

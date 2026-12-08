@@ -98,9 +98,51 @@ public sealed class Db
     }
 }
 
+/// <summary>Whether the schema has been set up, and the last database error if it has not.</summary>
+public static class DbStatus
+{
+    public static volatile bool Ready;
+    public static volatile string? LastError;
+    public static string Host = "";
+}
+
 /// <summary>Creates the schema and seed data on start-up.</summary>
 public static class SchemaInitializer
 {
+    /// <summary>Runs the set-up in the background and retries until the database is reachable, so the API still starts
+    /// (and /api/health explains the problem) when the database is down or misconfigured.</summary>
+    public static void StartWithRetry(Db db, ILogger log, IConfiguration cfg, CancellationToken stop) => _ = Task.Run(async () =>
+    {
+        try { var b = new MySqlConnector.MySqlConnectionStringBuilder(db.ConnectionString); DbStatus.Host = $"{b.Server}:{b.Port}"; } catch { }
+        var wait = TimeSpan.FromSeconds(5);
+        while (!stop.IsCancellationRequested)
+        {
+            try
+            {
+                await RunAsync(db, log, cfg);
+                DbStatus.Ready = true; DbStatus.LastError = null;
+                log.LogInformation("Database ready");
+                return;
+            }
+            catch (Exception ex)
+            {
+                DbStatus.LastError = Describe(ex);
+                log.LogError("Database set-up failed, retrying in {Seconds} s: {Error}", wait.TotalSeconds, DbStatus.LastError);
+            }
+            try { await Task.Delay(wait, stop); } catch (OperationCanceledException) { return; }
+            wait = TimeSpan.FromSeconds(Math.Min(60, wait.TotalSeconds * 2));
+        }
+    });
+
+    /// <summary>Readable reason for a connection failure, including the inner cause (DNS, refused, access denied).</summary>
+    public static string Describe(Exception ex)
+    {
+        var host = DbStatus.Host;
+        var msg = ex.Message;
+        for (var inner = ex.InnerException; inner is not null; inner = inner.InnerException) msg += " → " + inner.Message;
+        return string.IsNullOrEmpty(host) ? msg : $"{msg} (server '{host}')";
+    }
+
     public static async Task RunAsync(Db db, ILogger log, IConfiguration cfg)
     {
         string sql;
