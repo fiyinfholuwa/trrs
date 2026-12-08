@@ -74,7 +74,12 @@ public sealed class Db
     {
         var list = new List<Dictionary<string, object?>>();
         var names = Enumerable.Range(0, r.FieldCount).Select(i => Camel(r.GetName(i))).ToArray();
-        var jsonCols = Enumerable.Range(0, r.FieldCount).Select(i => r.GetDataTypeName(i).Equals("JSON", StringComparison.OrdinalIgnoreCase)).ToArray();
+        // MySQL reports JSON columns as JSON; MariaDB stores them as LONGTEXT, so also match the underlying column name
+        // (which survives aliases such as profile_json AS profile) against the JSON columns declared in schema.sql.
+        var schema = r.CanGetColumnSchema() ? r.GetColumnSchema() : null;
+        var jsonCols = Enumerable.Range(0, r.FieldCount).Select(i =>
+            r.GetDataTypeName(i).Equals("JSON", StringComparison.OrdinalIgnoreCase) ||
+            (schema?[i].BaseColumnName is { Length: > 0 } b && JsonColumns.Contains(b))).ToArray();
         while (await r.ReadAsync())
         {
             var row = new Dictionary<string, object?>(r.FieldCount);
@@ -87,6 +92,17 @@ public sealed class Db
             list.Add(row);
         }
         return list;
+    }
+
+    /// <summary>Names of the columns declared JSON in schema.sql.</summary>
+    static readonly HashSet<string> JsonColumns = LoadJsonColumns();
+    static HashSet<string> LoadJsonColumns()
+    {
+        using var st = typeof(Db).Assembly.GetManifestResourceStream("schema.sql");
+        if (st is null) return new(StringComparer.OrdinalIgnoreCase);
+        var sql = new StreamReader(st).ReadToEnd();
+        return System.Text.RegularExpressions.Regex.Matches(sql, @"^\s*(\w+)\s+JSON\b", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     public static string Camel(string snake)
